@@ -1,1 +1,87 @@
+name: Build Iskra VPN APK
 
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Get my files
+        uses: actions/checkout@v4
+
+      - name: Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Get OpenVPN for Android (exact version)
+        run: |
+          git clone --recurse-submodules https://github.com/schwabe/ics-openvpn.git "$HOME/ics"
+          cd "$HOME/ics"
+          git checkout 660901c
+          git submodule update --init --recursive
+
+      - name: Unpack source.txt and apply the patch
+        run: |
+          python3 - <<'PY'
+          import os, re
+          src = open(os.path.join(os.environ['GITHUB_WORKSPACE'], 'source.txt'), encoding='utf-8').read()
+          dest = os.path.join(os.environ['HOME'], 'ics')
+          parts = re.split(r'^===== (FILE|PATCH): (.*?) =====[ \t]*$', src, flags=re.M)
+          n = 0
+          for i in range(1, len(parts), 3):
+              kind, name, body = parts[i], parts[i + 1], parts[i + 2]
+              body = body.lstrip('\n')
+              if kind == 'PATCH':
+                  open(os.path.join(dest, 'yv.patch'), 'w', encoding='utf-8', newline='\n').write(body.rstrip('\n') + '\n')
+              else:
+                  path = os.path.join(dest, name)
+                  os.makedirs(os.path.dirname(path), exist_ok=True)
+                  open(path, 'w', encoding='utf-8', newline='\n').write(body.rstrip('\n') + '\n')
+                  n += 1
+          print('files written:', n)
+          PY
+          cd "$HOME/ics"
+          git apply --whitespace=nowarn yv.patch
+          sed -i "s#GH_REPO_PLACEHOLDER#${GITHUB_REPOSITORY}#" main/src/yourvpn/java/com/yourvpn/app/ui/About.kt
+
+      - name: Android SDK pieces
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "ndk;29.0.14206865" "cmake;3.22.1"
+
+      - name: Build the APK
+        run: |
+          cd "$HOME/ics"
+          chmod +x gradlew
+          ./gradlew :main:assembleYourvpnOvpn2Debug --no-daemon --stacktrace
+
+      - name: Collect the APK
+        run: |
+          mkdir -p out
+          cp "$HOME"/ics/main/build/outputs/apk/yourvpnOvpn2/debug/*.apk out/Iskra-VPN.apk
+          ls -la out
+
+      - name: Save APK as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Iskra-VPN-apk
+          path: out/Iskra-VPN.apk
+
+      - name: Publish a Release (direct APK download)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v1.0.${{ github.run_number }}" out/Iskra-VPN.apk \
+            --title "Iskra VPN build ${{ github.run_number }}" \
+            --notes "Debug APK built by GitHub Actions." \
+            --repo "$GITHUB_REPOSITORY"
