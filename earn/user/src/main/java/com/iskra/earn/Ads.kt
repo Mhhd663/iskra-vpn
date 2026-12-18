@@ -17,7 +17,7 @@ object Ads {
             }
         }
         ad.loadAd(StartAppAd.AdMode.REWARDED_VIDEO, object : AdEventListener {
-            override fun onReceiveAd(p0: Ad?) {
+            override fun onReceiveAd(p0: Ad) {
                 ad.showAd()
             }
 
