@@ -199,7 +199,7 @@ private fun UsersTab(users: List<UserRow>) {
         Spacer(Modifier.height(8.dp))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(shown, key = { it.id }) { u ->
-                Card(Modifier.fillMaxWidth(), colors = cardColors(), onClick = { sel = u; delta = "" }) {
+                Card(onClick = { sel = u; delta = "" }, modifier = Modifier.fillMaxWidth(), colors = cardColors()) {
                     Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(u.name, fontWeight = FontWeight.Bold)
@@ -253,7 +253,7 @@ private fun TasksTab(tasks: List<TaskRow>) {
         Spacer(Modifier.height(8.dp))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(tasks, key = { it.id }) { t ->
-                Card(Modifier.fillMaxWidth(), colors = cardColors(), onClick = { editing = t }) {
+                Card(onClick = { editing = t }, modifier = Modifier.fillMaxWidth(), colors = cardColors()) {
                     Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(t.title, fontWeight = FontWeight.Bold)
