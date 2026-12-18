@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">إسكرا للأرباح</string>
+    <string name="email">البريد الإلكتروني</string>
+    <string name="password">كلمة المرور (6 أحرف أو أكثر)</string>
+    <string name="name">اسمك</string>
+    <string name="login">تسجيل الدخول</string>
+    <string name="register">إنشاء حساب</string>
+    <string name="to_register">جديد هنا؟ أنشئ حساباً</string>
+    <string name="to_login">لديك حساب؟ سجّل الدخول</string>
+    <string name="logout">تسجيل الخروج</string>
+    <string name="points">النقاط</string>
+    <string name="hello">أهلاً، %1$s</string>
+    <string name="tab_home">اليومي</string>
+    <string name="tab_tasks">المهام</string>
+    <string name="tab_withdraw">السحب</string>
+    <string name="checkin_title">تسجيل الحضور اليومي</string>
+    <string name="checkin_sub">عد كل يوم: +%1$d نقطة</string>
+    <string name="wheel_title">عجلة الهدية اليومية</string>
+    <string name="wheel_sub">دورة واحدة يومياً: من 1 إلى %1$d نقطة</string>
+    <string name="ad_title">شاهد إعلاناً</string>
+    <string name="ad_sub">+%1$d نقطة لكل إعلان. اليوم: %2$d / %3$d</string>
+    <string name="claim">استلام</string>
+    <string name="spin">لف العجلة</string>
+    <string name="watch">شاهد</string>
+    <string name="done_today">تم اليوم</string>
+    <string name="done">تمت</string>
+    <string name="open_task">فتح</string>
+    <string name="claim_task">استلام +%1$d</string>
+    <string name="wait_task">افتح المهمة أولاً ثم ارجع</string>
+    <string name="no_tasks">لا توجد مهام الآن. عد لاحقاً.</string>
+    <string name="got_points">ربحت %1$d نقطة</string>
+    <string name="not_ready">التطبيق غير جاهز بعد. حاول لاحقاً.</string>
+    <string name="ad_failed">لا يوجد إعلان متاح الآن. حاول بعد دقيقة.</string>
+    <string name="min_withdraw">الحد الأدنى للسحب: %1$d نقطة</string>
+    <string name="amount">عدد النقاط للسحب</string>
+    <string name="method">طريقة الدفع</string>
+    <string name="account">الحساب / المحفظة / رقم الهاتف</string>
+    <string name="send_request">إرسال طلب السحب</string>
+    <string name="my_requests">طلباتي</string>
+    <string name="status_pending">قيد المراجعة</string>
+    <string name="status_paid">تم الدفع</string>
+    <string name="status_rejected">مرفوض (أُعيدت النقاط)</string>
+    <string name="request_sent">تم إرسال الطلب. سنراجعه قريباً.</string>
+    <string name="banned">حسابك موقوف.</string>
+    <string name="error">حدث خطأ: %1$s</string>
+    <string name="worth">%1$d نقطة = 1 دولار</string>
+    <string name="no_requests">لا توجد طلبات بعد.</string>
+</resources>

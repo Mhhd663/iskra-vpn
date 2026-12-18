@@ -1,0 +1,106 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    function notBanned() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.banned == false;
+    }
+    function dayInt() {
+      return request.time.year() * 10000 + request.time.month() * 100 + request.time.day();
+    }
+    function cfg() { return get(/databases/$(database)/documents/config/app).data; }
+
+    function validClaim(cid, d) {
+      let u = request.auth.uid;
+      let day = dayInt();
+      return d.day == day && (
+        (d.type == 'checkin' && cid == u + '_checkin_' + string(day) && d.points == cfg().checkinReward)
+        || (d.type == 'ad' && d.n is int && d.n >= 1 && d.n <= cfg().adsPerDay
+            && cid == u + '_ad_' + string(day) + '_' + string(d.n) && d.points == cfg().adReward)
+        || (d.type == 'wheel' && cid == u + '_wheel_' + string(day) && d.points >= 1 && d.points <= cfg().wheelMax)
+        || (d.type == 'task' && d.taskId is string && cid == u + '_task_' + d.taskId
+            && get(/databases/$(database)/documents/tasks/$(d.taskId)).data.active == true
+            && d.points == get(/databases/$(database)/documents/tasks/$(d.taskId)).data.reward)
+      );
+    }
+
+    function creditOk(uid) {
+      let p = /databases/$(database)/documents/claims/$(request.resource.data.lastClaim);
+      return request.resource.data.lastClaim is string
+        && !exists(p) && existsAfter(p)
+        && getAfter(p).data.uid == uid
+        && request.resource.data.points == resource.data.points + getAfter(p).data.points;
+    }
+
+    function debitOk(uid) {
+      let p = /databases/$(database)/documents/withdrawals/$(request.resource.data.lastWd);
+      return request.resource.data.lastWd is string
+        && !exists(p) && existsAfter(p)
+        && getAfter(p).data.uid == uid
+        && request.resource.data.points >= 0
+        && request.resource.data.points == resource.data.points - getAfter(p).data.points;
+    }
+
+    match /users/{uid} {
+      allow read: if isAdmin() || isOwner(uid);
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['name', 'email', 'points', 'banned', 'createdAt'])
+        && request.resource.data.points == 0
+        && request.resource.data.banned == false
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40;
+      allow update: if isAdmin()
+        || (isOwner(uid) && resource.data.banned == false && (
+             (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['points', 'lastClaim']) && creditOk(uid))
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['points', 'lastWd']) && debitOk(uid))
+        ));
+      allow delete: if false;
+    }
+
+    match /config/{doc} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    match /tasks/{tid} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    match /admins/{aid} {
+      allow read: if signedIn() && request.auth.uid == aid;
+      allow write: if false;
+    }
+
+    match /claims/{cid} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if signedIn() && notBanned()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'type', 'day', 'n', 'points', 'at', 'taskId'])
+        && request.resource.data.keys().hasAll(['uid', 'type', 'day', 'points', 'at'])
+        && request.resource.data.at == request.time
+        && validClaim(cid, request.resource.data);
+      allow update, delete: if false;
+    }
+
+    match /withdrawals/{wid} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if signedIn() && notBanned()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'points', 'method', 'account', 'status', 'note', 'createdAt'])
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.points is int
+        && request.resource.data.points >= cfg().minWithdraw
+        && request.resource.data.points <= get(/databases/$(database)/documents/users/$(request.auth.uid)).data.points
+        && request.resource.data.account is string && request.resource.data.account.size() <= 120
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.lastWd == wid;
+      allow update, delete: if isAdmin();
+    }
+  }
+}

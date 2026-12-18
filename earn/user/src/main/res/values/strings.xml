@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Iskra Earn</string>
+    <string name="email">Email</string>
+    <string name="password">Password (6+ characters)</string>
+    <string name="name">Your name</string>
+    <string name="login">Log in</string>
+    <string name="register">Create account</string>
+    <string name="to_register">New here? Create an account</string>
+    <string name="to_login">Already have an account? Log in</string>
+    <string name="logout">Log out</string>
+    <string name="points">Points</string>
+    <string name="hello">Hello, %1$s</string>
+    <string name="tab_home">Daily</string>
+    <string name="tab_tasks">Tasks</string>
+    <string name="tab_withdraw">Withdraw</string>
+    <string name="checkin_title">Daily check-in</string>
+    <string name="checkin_sub">Come back every day: +%1$d points</string>
+    <string name="wheel_title">Daily gift wheel</string>
+    <string name="wheel_sub">Spin once a day: 1 to %1$d points</string>
+    <string name="ad_title">Watch an ad</string>
+    <string name="ad_sub">+%1$d points each. Today: %2$d / %3$d</string>
+    <string name="claim">Claim</string>
+    <string name="spin">Spin</string>
+    <string name="watch">Watch</string>
+    <string name="done_today">Done today</string>
+    <string name="done">Done</string>
+    <string name="open_task">Open</string>
+    <string name="claim_task">Claim +%1$d</string>
+    <string name="wait_task">Open the task first, then come back</string>
+    <string name="no_tasks">No tasks right now. Check back later.</string>
+    <string name="got_points">You earned %1$d points</string>
+    <string name="not_ready">The app is not set up yet. Please try again later.</string>
+    <string name="ad_failed">No ad available now. Try again in a minute.</string>
+    <string name="min_withdraw">Minimum withdrawal: %1$d points</string>
+    <string name="amount">Points to withdraw</string>
+    <string name="method">Payment method</string>
+    <string name="account">Account / wallet / phone number</string>
+    <string name="send_request">Send withdrawal request</string>
+    <string name="my_requests">My requests</string>
+    <string name="status_pending">Pending</string>
+    <string name="status_paid">Paid</string>
+    <string name="status_rejected">Rejected (points returned)</string>
+    <string name="request_sent">Request sent. We will review it soon.</string>
+    <string name="banned">Your account is suspended.</string>
+    <string name="error">Something went wrong: %1$s</string>
+    <string name="worth">%1$d points = 1 USD</string>
+    <string name="no_requests">No requests yet.</string>
+</resources>

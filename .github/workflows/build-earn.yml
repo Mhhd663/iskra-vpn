@@ -1,0 +1,54 @@
+name: Build Iskra Earn apps
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths:
+      - 'earn/**'
+      - '.github/workflows/build-earn.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Accept Android licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Build both apps
+        working-directory: earn
+        run: |
+          chmod +x gradlew
+          ./gradlew :user:assembleDebug :admin:assembleDebug --no-daemon --stacktrace
+
+      - name: Collect APKs
+        run: |
+          mkdir -p out
+          cp earn/user/build/outputs/apk/debug/*.apk out/Iskra-Earn.apk
+          cp earn/admin/build/outputs/apk/debug/*.apk out/Iskra-Admin.apk
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Iskra-Earn-apks
+          path: out/*.apk
+
+      - name: Publish a Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "earn-v1.0.${{ github.run_number }}" out/Iskra-Earn.apk out/Iskra-Admin.apk \
+            --title "Iskra Earn build ${{ github.run_number }}" \
+            --notes "User app (Iskra-Earn.apk) and admin app (Iskra-Admin.apk)." \
+            --repo "$GITHUB_REPOSITORY"
